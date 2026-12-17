@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Khmer TTS</title>
+<style>
+  @font-face { font-family:"Kantumruy Pro"; font-weight:400; font-display:swap;
+    src:url(/static/fonts/kantumruy-pro-khmer-400-normal.woff2) format("woff2"); unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D,U+25CC; }
+  @font-face { font-family:"Kantumruy Pro"; font-weight:500; font-display:swap;
+    src:url(/static/fonts/kantumruy-pro-khmer-500-normal.woff2) format("woff2"); unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D,U+25CC; }
+  @font-face { font-family:"Kantumruy Pro"; font-weight:600; font-display:swap;
+    src:url(/static/fonts/kantumruy-pro-khmer-600-normal.woff2) format("woff2"); unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D,U+25CC; }
+  @font-face { font-family:"Plus Jakarta Sans"; font-weight:400; font-display:swap;
+    src:url(/static/fonts/plus-jakarta-sans-latin-400-normal.woff2) format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family:"Plus Jakarta Sans"; font-weight:500; font-display:swap;
+    src:url(/static/fonts/plus-jakarta-sans-latin-500-normal.woff2) format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family:"Plus Jakarta Sans"; font-weight:600; font-display:swap;
+    src:url(/static/fonts/plus-jakarta-sans-latin-600-normal.woff2) format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family:"Plus Jakarta Sans"; font-weight:700; font-display:swap;
+    src:url(/static/fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family:"Plus Jakarta Sans"; font-weight:800; font-display:swap;
+    src:url(/static/fonts/plus-jakarta-sans-latin-800-normal.woff2) format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+  :root {
+    --bg:       #0B0614;
+    --card:     #140D22;
+    --card-2:   #1B1230;
+    --line:     rgba(167, 139, 250, 0.14);
+    --line-2:   rgba(167, 139, 250, 0.26);
+    --text:     #F4F0FF;
+    --muted:    #A59CBF;
+    --dim:      #6E6587;
+    --violet:   #8B5CF6;
+    --violet-2: #A78BFA;
+    --violet-d: #6D28D9;
+    --error:    #FB7185;
+    --sans: "Plus Jakarta Sans", "Kantumruy Pro", system-ui, sans-serif;
+    --khmer: "Kantumruy Pro", "Khmer Sangam MN", "Noto Sans Khmer", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+  body { margin: 0; min-height: 100vh; color: var(--text); font: 400 15px/1.6 var(--sans); background: var(--bg); position: relative; overflow-x: hidden; }
+
+  /* backdrop: grid + violet glow, like the reference */
+  .backdrop { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .backdrop::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(167,139,250,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(167,139,250,.07) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 30%, transparent 80%);
+            mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 30%, transparent 80%);
+  }
+  .backdrop::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(900px 520px at 8% -8%, rgba(124, 58, 237, .38), transparent 70%),
+      radial-gradient(700px 420px at 92% 12%, rgba(91, 33, 182, .22), transparent 70%),
+      radial-gradient(800px 500px at 50% 105%, rgba(109, 40, 217, .18), transparent 70%);
+  }
+  .wrap { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding: 0 24px 72px; }
+  :focus-visible { outline: 2px solid var(--violet-2); outline-offset: 2px; }
+
+  /* nav */
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-style: italic; font-size: 19px; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+  .logo svg { width: 20px; height: 20px; }
+  .nav-pill { font-size: 13px; color: var(--muted); border: 1px solid var(--line); background: rgba(20,13,34,.6); padding: 6px 14px; border-radius: 999px; }
+
+  /* hero */
+  .hero { text-align: center; padding: 54px 0 40px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 500; color: var(--violet-2); background: rgba(139,92,246,.10); border: 1px solid var(--line-2); padding: 4px 12px; border-radius: 999px; margin-bottom: 22px; }
+  h1 { margin: 0 auto; max-width: 640px; font-size: clamp(32px, 5.2vw, 52px); line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
+  .hero p { margin: 16px auto 0; max-width: 520px; color: var(--muted); font-size: 16px; }
+
+  /* app card */
+  .app {
+    position: relative; background: linear-gradient(180deg, var(--card-2), var(--card));
+    border: 1px solid var(--line-2); border-radius: 20px; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 30px 80px -30px rgba(124, 58, 237, .55);
+  }
+  .app-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 22px; border-bottom: 1px solid var(--line); }
+  .app-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .app-head span { font-size: 12px; color: var(--dim); }
+  textarea {
+    display: block; width: 100%; min-height: 170px; border: 0; resize: vertical;
+    padding: 24px 24px 12px; background: transparent; color: var(--text);
+    font: 500 30px/1.65 var(--khmer); caret-color: var(--violet-2);
+  }
+  textarea:focus { outline: none; }
+  textarea::placeholder { color: #4B4363; }
+  .meta-row { display: flex; justify-content: space-between; padding: 0 24px 14px; font-size: 12.5px; color: var(--dim); }
+  .count.over { color: var(--error); }
+  .clear { border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; padding: 0 2px; }
+  .clear:hover { color: var(--text); }
+
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 16px 14px 24px; border-top: 1px solid var(--line); background: rgba(11,6,20,.45); }
+  .opt { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--muted); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; background: rgba(11,6,20,.7); padding: 3px; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { font-size: 13px; font-weight: 500; padding: 4px 11px; border-radius: 7px; cursor: pointer; color: var(--muted); user-select: none; }
+  .seg label:hover { color: var(--text); }
+  .seg input:checked + label { background: rgba(139,92,246,.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(167,139,250,.35); }
+  .seg input:focus-visible + label { outline: 2px solid var(--violet-2); outline-offset: 1px; }
+
+  .btn-primary {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
+    font: 600 14.5px var(--sans); color: #fff; border: 0; border-radius: 10px; padding: 11px 18px; cursor: pointer;
+    background: linear-gradient(180deg, #9B6BFF, var(--violet) 55%, #7C3AED);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 8px 24px -8px rgba(139, 92, 246, .8);
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:disabled { opacity: .6; cursor: progress; filter: none; }
+  .btn-primary svg { width: 16px; height: 16px; }
+  .chev { font-weight: 400; opacity: .8; }
+
+  /* progress */
+  .progress { display: none; padding: 0 24px 18px; background: rgba(11,6,20,.45); }
+  .progress.on { display: block; }
+  .bar { height: 3px; background: rgba(167,139,250,.12); border-radius: 3px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--violet-d), var(--violet-2)); transition: width .25s linear; }
+  .progress p { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  .error { margin: 16px 2px 0; color: var(--error); font-size: 14px; display: none; }
+  .error.on { display: block; }
+
+  /* result card */
+  .card { margin-top: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; }
+  .player { display: none; }
+  .player.on { display: block; }
+  .card-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .card-title h3 { margin: 0; font-size: 14px; font-weight: 600; }
+  .card-title span { font-size: 12px; color: var(--dim); }
+  .said { margin: 0 0 14px; font: 400 18px/1.6 var(--khmer); color: var(--text); }
+  .player-row { display: flex; align-items: center; gap: 18px; }
+  .play {
+    flex: none; width: 54px; height: 54px; border-radius: 50%; border: 0; cursor: pointer; color: #fff;
+    background: linear-gradient(180deg, #9B6BFF, #7C3AED);
+    box-shadow: 0 0 0 6px rgba(139,92,246,.14), 0 10px 28px -8px rgba(139,92,246,.9);
+    display: grid; place-items: center;
+  }
+  .play svg { width: 20px; height: 20px; }
+  .wave { flex: 1 1 0; min-width: 0; width: 100%; height: 80px; cursor: pointer; display: block; }
+  .player-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+  .btn-ghost { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: rgba(11,6,20,.5); }
+  .btn-ghost:hover { border-color: var(--violet-2); }
+  .btn-ghost svg { width: 15px; height: 15px; }
+
+  /* history */
+  .history { display: none; }
+  .history.on { display: block; }
+  .history ol { list-style: none; margin: 0; padding: 0; }
+  .history li { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 10px; }
+  .history li + li { border-top: 1px solid var(--line); border-radius: 0; }
+  .history li.active .h-text { color: var(--violet-2); }
+  .h-text { flex: 1; font: 400 16px var(--khmer); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h-meta { font-size: 12px; color: var(--dim); white-space: nowrap; }
+  .icon-btn { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 6px; border-radius: 8px; display: grid; place-items: center; text-decoration: none; }
+  .icon-btn:hover { color: #fff; background: rgba(139,92,246,.18); }
+  .icon-btn svg { width: 18px; height: 18px; }
+
+  footer { margin-top: 48px; text-align: center; font-size: 12px; color: var(--dim); }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 14px 48px; }
+    .hero { padding: 30px 0 28px; }
+    .nav-pill, .app-head span { display: none; }
+    textarea { font-size: 24px; min-height: 140px; padding: 18px 18px 10px; }
+    .meta-row { padding: 0 18px 12px; }
+    .toolbar { padding: 14px; }
+    .opt { display: grid; grid-template-columns: 48px auto; width: 100%; justify-items: start; }
+    .btn-primary { margin-left: 0; width: 100%; justify-content: center; }
+    .h-meta { display: none; }
+    .card { padding: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9D5FF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs><path fill="url(#sg)" d="M12 0c.9 7.2 4.8 11.1 12 12-7.2.9-11.1 4.8-12 12-.9-7.2-4.8-11.1-12-12C7.2 11.1 11.1 7.2 12 0z"/></svg>KHMER TTS</a>
+    <span class="nav-pill">Spark-TTS 0.5B</span>
+  </nav>
+
+  <section class="hero">
+    <span class="badge">Fine-tuned on Khmer speech</span>
+    <h1>Turn Khmer text into natural speech</h1>
+    <p>Type a sentence in Khmer, choose how it should sound, and listen right here in your browser.</p>
+  </section>
+
+  <section class="app" aria-label="Text to speech">
+    <div class="app-head"><h2>New speech</h2><span>⌘ Enter to generate</span></div>
+    <textarea id="text" lang="km" placeholder="សរសេរ អត្ថបទ នៅទីនេះ" aria-label="Khmer text to speak">សួស្តី</textarea>
+    <div class="meta-row">
+      <span class="count" id="count"></span>
+      <button class="clear" id="clear" type="button">Clear</button>
+    </div>
+    <div class="toolbar">
+      <div class="opt" id="voice-field">Voice
+        <div class="seg" role="radiogroup" aria-label="Voice">
+          <input type="radio" name="gender" id="g-f" value="female" checked><label for="g-f">Female</label>
+          <input type="radio" name="gender" id="g-m" value="male"><label for="g-m">Male</label>
+        </div>
+      </div>
+      <div class="opt">Pitch
+        <div class="seg" role="radiogroup" aria-label="Pitch">
+          <input type="radio" name="pitch" id="p-l" value="low"><label for="p-l">Low</label>
+          <input type="radio" name="pitch" id="p-m" value="moderate" checked><label for="p-m">Normal</label>
+          <input type="radio" name="pitch" id="p-h" value="high"><label for="p-h">High</label>
+        </div>
+      </div>
+      <div class="opt">Speed
+        <div class="seg" role="radiogroup" aria-label="Speed">
+          <input type="radio" name="speed" id="s-l" value="low"><label for="s-l">Slow</label>
+          <input type="radio" name="speed" id="s-m" value="moderate" checked><label for="s-m">Normal</label>
+          <input type="radio" name="speed" id="s-h" value="high"><label for="s-h">Fast</label>
+        </div>
+      </div>
+      <button class="btn-primary" id="speak" type="button"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/></svg><span id="speak-label">Generate speech</span><span class="chev">›</span></button>
+    </div>
+    <div class="progress" id="progress" aria-live="polite">
+      <div class="bar"><div id="bar"></div></div>
+      <p id="progress-text"></p>
+    </div>
+  </section>
+  <p class="error" id="error" role="alert"></p>
+
+  <section class="card player" id="player" aria-label="Result">
+    <div class="card-title"><h3>Result</h3><span id="made"></span></div>
+    <p class="said" id="said" lang="km"></p>
+    <div class="player-row">
+      <button class="play" id="play" type="button" aria-label="Play"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg></button>
+      <canvas class="wave" id="wave" aria-label="Waveform, click to seek"></canvas>
+    </div>
+    <div class="player-meta">
+      <span id="time">0:00 / 0:00</span>
+      <a class="btn-ghost" id="download" download="speech.wav"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>Download .wav</a>
+    </div>
+    <audio id="audio" preload="auto"></audio>
+  </section>
+
+  <section class="card history" id="history">
+    <div class="card-title"><h3>Earlier in this session</h3></div>
+    <ol id="history-list"></ol>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const ICON = {"speaker": "<svg viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z\"/></svg>", "download": "<svg viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z\"/></svg>", "playCircle": "<svg viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm48.24-94.78-64-40A8,8,0,0,0,100,88v80a8,8,0,0,0,12.24,6.78l64-40a8,8,0,0,0,0-13.56ZM116,153.57V102.43L156.91,128Z\"/></svg>", "play": "<svg viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z\"/></svg>", "pause": "<svg viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z\"/></svg>"};
+const MAX = 500;
+const audio = $('audio');
+const canvas = $('wave');
+const ctx2d = canvas.getContext('2d');
+const items = [];
+let current = -1;
+let secPerChar = null;
+let actx = null;
+
+async function loadStatus() {
+  try {
+    const h = await (await fetch('/health')).json();
+    if (h.status !== 'ok') { setTimeout(loadStatus, 3000); return; }
+    if (h.fixed_voice) $('voice-field').style.display = 'none';
+    $('footer').textContent = `Running on ${h.device.toUpperCase()}, model folder ${h.llm_dir}`;
+  } catch { setTimeout(loadStatus, 3000); }
+}
+
+function updateCount() {
+  const v = $('text').value;
+  const parts = v.split(/[។\n]+/).filter(s => s.trim()).length;
+  $('count').textContent = `${v.length} / ${MAX} characters` + (parts > 1 ? `, ${parts} sentences` : '');
+  $('count').classList.toggle('over', v.length > MAX);
+}
+$('text').addEventListener('input', updateCount);
+$('clear').onclick = () => { $('text').value = ''; updateCount(); $('text').focus(); };
+$('text').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); speak(); } });
+$('speak').onclick = speak;
+
+const val = (name) => document.querySelector(`input[name=${name}]:checked`).value;
+
+async function speak() {
+  const text = $('text').value.trim();
+  if (!text) { $('text').focus(); return; }
+  if (text.length > MAX) { showError(`The text is ${text.length} characters. Shorten it to ${MAX} or fewer.`); return; }
+
+  showError('');
+  $('speak').disabled = true; $('speak-label').textContent = 'Generating…';
+  $('progress').classList.add('on');
+  const est = secPerChar ? Math.max(3, secPerChar * text.length) : null;
+  const t0 = performance.now();
+  const tick = setInterval(() => {
+    const s = (performance.now() - t0) / 1000;
+    $('bar').style.width = est ? Math.min(95, (s / est) * 100) + '%' : Math.min(90, 100 * (1 - Math.exp(-s / 40))) + '%';
+    $('progress-text').textContent = `Generating speech, ${s.toFixed(0)}s` + (est ? ` of about ${est.toFixed(0)}s` : '');
+  }, 250);
+
+  try {
+    const r = await fetch('/tts', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, gender: val('gender'), pitch: val('pitch'), speed: val('speed') }),
+    });
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({}));
+      throw new Error(typeof e.detail === 'string' ? e.detail : `Server answered ${r.status}`);
+    }
+    const buf = await r.arrayBuffer();
+    const made = (performance.now() - t0) / 1000;
+    secPerChar = made / text.length;
+    const url = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    const peaks = await getPeaks(buf);
+    items.unshift({ text, url, peaks, secs: parseFloat(r.headers.get('X-Audio-Seconds')) || null, made });
+    select(0, true);
+  } catch (e) {
+    showError(e.message === 'Failed to fetch' ? 'Could not reach the server. Check that the Docker container is running.' : e.message);
+  } finally {
+    clearInterval(tick);
+    $('bar').style.width = '100%';
+    setTimeout(() => { $('progress').classList.remove('on'); $('bar').style.width = '0'; }, 300);
+    $('speak').disabled = false; $('speak-label').textContent = 'Generate speech';
+  }
+}
+
+function showError(msg) { $('error').textContent = msg; $('error').classList.toggle('on', !!msg); }
+
+async function getPeaks(buf, n = 120) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const data = (await actx.decodeAudioData(buf.slice(0))).getChannelData(0);
+    const step = Math.floor(data.length / n) || 1, peaks = [];
+    for (let i = 0; i < n; i++) {
+      let m = 0;
+      for (let j = i * step; j < Math.min((i + 1) * step, data.length); j++) m = Math.max(m, Math.abs(data[j]));
+      peaks.push(m);
+    }
+    const top = Math.max(...peaks) || 1;
+    return peaks.map(p => p / top);
+  } catch { return Array(n).fill(0.3); }
+}
+
+function select(i, autoplay) {
+  current = i;
+  const it = items[i];
+  audio.src = it.url;
+  $('download').href = it.url;
+  $('said').textContent = it.text;
+  $('made').textContent = (it.secs ? `${it.secs.toFixed(1)}s of audio, ` : '') + `made in ${it.made.toFixed(1)}s`;
+  $('player').classList.add('on');
+  drawWave();
+  renderHistory();
+  if (autoplay) audio.play().catch(() => {});
+}
+
+function fmt(s) { s = Math.max(0, s || 0); return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; }
+
+function drawWave() {
+  if (current < 0) return;
+  const peaks = items[current].peaks;
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx2d.clearRect(0, 0, w, h);
+  const progress = audio.duration ? audio.currentTime / audio.duration : 0;
+  const played = ctx2d.createLinearGradient(0, 0, 0, h);
+  played.addColorStop(0, '#C4B5FD'); played.addColorStop(1, '#7C3AED');
+  const slot = w / peaks.length, bw = Math.max(2, slot * 0.6);
+  peaks.forEach((p, i) => {
+    const bh = Math.max(3, p * (h - 4));
+    ctx2d.fillStyle = (i / peaks.length) < progress ? played : 'rgba(167,139,250,0.22)';
+    ctx2d.beginPath();
+    const x = i * slot + (slot - bw) / 2, y = (h - bh) / 2;
+    ctx2d.roundRect ? ctx2d.roundRect(x, y, bw, bh, bw / 2) : ctx2d.rect(x, y, bw, bh);
+    ctx2d.fill();
+  });
+  $('time').textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
+}
+
+let raf = null;
+function loop() { drawWave(); raf = audio.paused ? null : requestAnimationFrame(loop); }
+audio.addEventListener('play', () => { setPlayIcon(true); if (!raf) loop(); });
+audio.addEventListener('pause', () => setPlayIcon(false));
+audio.addEventListener('ended', () => { setPlayIcon(false); drawWave(); });
+audio.addEventListener('loadedmetadata', drawWave);
+function setPlayIcon(playing) {
+  $('play').innerHTML = playing ? ICON.pause : ICON.play;
+  $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+$('play').onclick = () => audio.paused ? audio.play() : audio.pause();
+canvas.addEventListener('click', e => {
+  if (!audio.duration) return;
+  const r = canvas.getBoundingClientRect();
+  audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
+  drawWave();
+});
+window.addEventListener('resize', drawWave);
+
+function renderHistory() {
+  $('history').classList.toggle('on', items.length > 1);
+  const ol = $('history-list');
+  ol.innerHTML = '';
+  items.forEach((it, i) => {
+    const li = document.createElement('li');
+    if (i === current) li.className = 'active';
+    const t = document.createElement('span'); t.className = 'h-text'; t.textContent = it.text; t.lang = 'km';
+    const m = document.createElement('span'); m.className = 'h-meta';
+    m.textContent = (it.secs ? `${it.secs.toFixed(1)}s of audio, ` : '') + `made in ${it.made.toFixed(1)}s`;
+    const p = document.createElement('button'); p.className = 'icon-btn'; p.type = 'button';
+    p.setAttribute('aria-label', 'Play this one'); p.innerHTML = ICON.playCircle;
+    p.onclick = () => select(i, true);
+    const d = document.createElement('a'); d.className = 'icon-btn'; d.href = it.url; d.download = `speech-${items.length - i}.wav`;
+    d.setAttribute('aria-label', 'Download'); d.innerHTML = ICON.download;
+    li.append(t, m, p, d);
+    ol.append(li);
+  });
+}
+
+updateCount();
+loadStatus();
+</script>
+</body>
+</html>

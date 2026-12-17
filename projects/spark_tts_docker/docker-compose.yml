@@ -1,0 +1,14 @@
+services:
+  spark-tts:
+    build: .
+    image: spark-tts-khmer
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/finetuned:ro        # put your retrained model in ./models/spark_tts_khmer
+    environment:
+      # Default: base model (not trained on Khmer).
+      # After retraining, uncomment the next line to use YOUR model:
+      LLM_DIR: /finetuned/spark_tts_khmer
+      MAX_CHARS: "500"
+    restart: unless-stopped
