@@ -1,0 +1,35 @@
+## eval test_synth
+zeroshot 1410 0.454 0.761 0.414 F1present 0.414 caught 0.874 flag 0.347
+  rob angle:976:0.430 blur:426:0.411 clean:118:0.610 faded:501:0.429 far:270:0.274 night:219:0.452 occluded:208:0.356 rain:155:0.413
+probe 1410 0.701 0.935 0.675 F1present 0.675 caught 0.767 flag 0.219
+  rob angle:976:0.691 blur:426:0.664 clean:118:0.763 faded:501:0.707 far:270:0.533 night:219:0.694 occluded:208:0.659 rain:155:0.677
+finetune 1410 0.823 0.974 0.801 F1present 0.801 caught 0.518 flag 0.083
+  rob angle:976:0.829 blur:426:0.831 clean:118:0.797 faded:501:0.814 far:270:0.741 night:219:0.804 occluded:208:0.817 rain:155:0.800
+  conf pedestrian_crossing_warning>school_ahead:28; no_parking_odd_days>no_parking:28; turn_right>curve_right:26; one_way>turn_right:26; turn_left>curve_left:24
+## eval_mly test_mly
+zeroshot 49 0.449 0.714 0.121 F1present 0.475 caught 0.778 flag 0.273
+  rob clean:49:0.449
+probe 49 0.837 0.98 0.212 F1present 0.829 caught 0.5 flag 0.049
+  rob clean:49:0.837
+finetune 49 0.98 1.0 0.252 F1present 0.987 caught 1.0 flag 0.0
+  rob clean:49:0.980
+  conf side_road_right>crossroad:1
+## eval_multi synthetic|yolo 300 785 AP 0.992 P 0.992 R 0.992 fb 0.02 photo 0.53
+  rb 1 sign:1.00 2 signs:1.00 3 signs:0.99 4-5 signs:0.99 all:0.99 large(>=96px):1.00 medium:0.99 small(<32px):0.99
+  ps 1 sign:0.79 2 signs:0.83 3 signs:0.69 4-5 signs:0.75 all:0.76 large(>=96px):0.82 medium:0.80 small(<32px):0.62
+## eval_multi real|yolo 78 98 AP 0.614 P 0.8 R 0.571 fb 0.18 photo 0.558
+  rb 1 sign:0.65 2 signs:0.40 3 signs:0.47 all:0.57 large(>=96px):1.00 medium:0.92 small(<32px):0.32
+  ps 1 sign:0.65 2 signs:0.37 3 signs:0.54 all:0.57 large(>=96px):1.00 medium:0.92 small(<32px):0.30
+## eval_multi synthetic|owlv2 300 785 AP 0.837 P 0.97 R 0.652 fb 0.05 photo 0.283
+  rb 1 sign:0.44 2 signs:0.61 3 signs:0.62 4-5 signs:0.73 all:0.65 large(>=96px):0.90 medium:0.73 small(<32px):0.25
+  ps 1 sign:0.38 2 signs:0.54 3 signs:0.49 4-5 signs:0.57 all:0.53 large(>=96px):0.72 medium:0.60 small(<32px):0.19
+## eval_multi real|owlv2 78 98 AP 0.553 P 0.279 R 0.765 fb 2.49 photo 0.701
+  rb 1 sign:0.86 2 signs:0.55 3 signs:0.67 all:0.77 large(>=96px):1.00 medium:0.94 small(<32px):0.63
+  ps 1 sign:0.79 2 signs:0.47 3 signs:0.69 all:0.71 large(>=96px):1.00 medium:0.94 small(<32px):0.53
+## eval_multi_yolo_conf01 synthetic|yolo 300 785 AP 0.992 P 0.99 R 0.992 fb 0.03 photo 0.53
+  rb 1 sign:1.00 2 signs:1.00 3 signs:0.99 4-5 signs:0.99 all:0.99 large(>=96px):1.00 medium:0.99 small(<32px):0.99
+  ps 1 sign:0.79 2 signs:0.83 3 signs:0.69 4-5 signs:0.75 all:0.76 large(>=96px):0.82 medium:0.80 small(<32px):0.62
+## eval_multi_yolo_conf01 real|yolo 78 98 AP 0.614 P 0.649 R 0.643 fb 0.44 photo 0.597
+  rb 1 sign:0.71 2 signs:0.45 3 signs:0.60 all:0.64 large(>=96px):1.00 medium:0.94 small(<32px):0.42
+  ps 1 sign:0.69 2 signs:0.37 3 signs:0.54 all:0.61 large(>=96px):1.00 medium:0.94 small(<32px):0.34
+speed det 24ms clip1 20ms photo3 68ms

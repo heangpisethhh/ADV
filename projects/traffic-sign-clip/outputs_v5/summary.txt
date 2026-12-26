@@ -1,0 +1,9 @@
+eval_synth zeroshot 1440 0.414 0.749 F1p 0.39 caught 0.859 flag 0.324 NAS []
+eval_synth probe 1440 0.708 0.933 F1p 0.684 caught 0.798 flag 0.22 NAS []
+eval_synth finetune 1440 0.838 0.981 F1p 0.817 caught 0.558 flag 0.094 NAS []
+  conf no_parking_odd_days>no_parking:27; one_way>turn_right:26; turn_right>curve_right:23; workers_ahead>school_ahead:22; turn_left>curve_left:22; pedestrian_crossing_warning>school_ahead:22
+eval_mly zeroshot 107 0.327 0.523 F1p 0.398 caught 0.806 flag 0.4 NAS []
+eval_mly probe 107 0.748 0.991 F1p 0.594 caught 0.185 flag 0.013 NAS []
+eval_mly finetune 107 0.963 1.0 F1p 0.982 caught 0.0 flag 0.029 NAS []
+  conf not_a_sign>stop:1; not_a_sign>pedestrian_crossing_warning:1; not_a_sign>no_u_turn:1; not_a_sign>no_honking:1
+multi real|yolo 78 98 AP 0.607 P 0.917 R 0.561 fb 0.06 ps 0.564 photo 0.558

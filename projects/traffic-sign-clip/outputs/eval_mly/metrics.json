@@ -1,0 +1,123 @@
+{
+  "split": "test_mly",
+  "results": {
+    "zeroshot": {
+      "n": 49,
+      "top1": 0.4489795918367347,
+      "top5": 0.7142857142857143,
+      "macro_f1": 0.1212493180578287,
+      "wrong_caught_by_threshold": 0.7777777777777778,
+      "correct_but_flagged": 0.2727272727272727,
+      "robustness": {
+        "clean": {
+          "n": 49,
+          "top1": 0.4489795918367347
+        }
+      },
+      "top_confusions": [
+        {
+          "true": "keep_right",
+          "predicted": "keep_left",
+          "count": 8
+        },
+        {
+          "true": "side_road_right",
+          "predicted": "t_junction",
+          "count": 4
+        },
+        {
+          "true": "side_road_right",
+          "predicted": "crossroad",
+          "count": 4
+        },
+        {
+          "true": "keep_right",
+          "predicted": "turn_left",
+          "count": 2
+        },
+        {
+          "true": "traffic_lights_ahead",
+          "predicted": "no_overtaking",
+          "count": 1
+        },
+        {
+          "true": "no_parking",
+          "predicted": "no_stopping",
+          "count": 1
+        },
+        {
+          "true": "no_parking",
+          "predicted": "no_overtaking",
+          "count": 1
+        },
+        {
+          "true": "no_parking",
+          "predicted": "no_entry",
+          "count": 1
+        },
+        {
+          "true": "no_entry",
+          "predicted": "no_stopping",
+          "count": 1
+        },
+        {
+          "true": "keep_right",
+          "predicted": "no_trucks",
+          "count": 1
+        }
+      ]
+    },
+    "probe": {
+      "n": 49,
+      "top1": 0.8367346938775511,
+      "top5": 0.9795918367346939,
+      "macro_f1": 0.21159057517549112,
+      "wrong_caught_by_threshold": 0.5,
+      "correct_but_flagged": 0.04878048780487805,
+      "robustness": {
+        "clean": {
+          "n": 49,
+          "top1": 0.8367346938775511
+        }
+      },
+      "top_confusions": [
+        {
+          "true": "side_road_right",
+          "predicted": "crossroad",
+          "count": 6
+        },
+        {
+          "true": "t_junction",
+          "predicted": "crossroad",
+          "count": 1
+        },
+        {
+          "true": "keep_right",
+          "predicted": "turn_right",
+          "count": 1
+        }
+      ]
+    },
+    "finetune": {
+      "n": 49,
+      "top1": 0.9795918367346939,
+      "top5": 1.0,
+      "macro_f1": 0.25196647324306903,
+      "wrong_caught_by_threshold": 1.0,
+      "correct_but_flagged": 0.0,
+      "robustness": {
+        "clean": {
+          "n": 49,
+          "top1": 0.9795918367346939
+        }
+      },
+      "top_confusions": [
+        {
+          "true": "side_road_right",
+          "predicted": "crossroad",
+          "count": 1
+        }
+      ]
+    }
+  }
+}

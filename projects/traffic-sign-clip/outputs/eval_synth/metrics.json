@@ -1,0 +1,287 @@
+{
+  "split": "test_synth",
+  "results": {
+    "zeroshot": {
+      "n": 1410,
+      "top1": 0.45390070921985815,
+      "top5": 0.7609929078014185,
+      "macro_f1": 0.4142380080677879,
+      "wrong_caught_by_threshold": 0.874025974025974,
+      "correct_but_flagged": 0.346875,
+      "robustness": {
+        "angle": {
+          "n": 976,
+          "top1": 0.430327868852459
+        },
+        "blur": {
+          "n": 426,
+          "top1": 0.4107981220657277
+        },
+        "clean": {
+          "n": 118,
+          "top1": 0.6101694915254238
+        },
+        "faded": {
+          "n": 501,
+          "top1": 0.4291417165668663
+        },
+        "far": {
+          "n": 270,
+          "top1": 0.2740740740740741
+        },
+        "night": {
+          "n": 219,
+          "top1": 0.4520547945205479
+        },
+        "occluded": {
+          "n": 208,
+          "top1": 0.3557692307692308
+        },
+        "rain": {
+          "n": 155,
+          "top1": 0.4129032258064516
+        }
+      },
+      "top_confusions": [
+        {
+          "true": "workers_ahead",
+          "predicted": "pedestrian_crossing_warning",
+          "count": 25
+        },
+        {
+          "true": "no_right_turn",
+          "predicted": "no_left_turn",
+          "count": 25
+        },
+        {
+          "true": "no_parking_odd_days",
+          "predicted": "no_stopping",
+          "count": 21
+        },
+        {
+          "true": "no_parking_even_days",
+          "predicted": "no_stopping",
+          "count": 19
+        },
+        {
+          "true": "no_honking",
+          "predicted": "no_left_turn",
+          "count": 19
+        },
+        {
+          "true": "keep_right",
+          "predicted": "keep_left",
+          "count": 19
+        },
+        {
+          "true": "one_way",
+          "predicted": "keep_left",
+          "count": 18
+        },
+        {
+          "true": "no_parking",
+          "predicted": "no_stopping",
+          "count": 18
+        },
+        {
+          "true": "turn_left",
+          "predicted": "keep_left",
+          "count": 17
+        },
+        {
+          "true": "no_motorcycles",
+          "predicted": "no_overtaking",
+          "count": 17
+        }
+      ]
+    },
+    "probe": {
+      "n": 1410,
+      "top1": 0.701418439716312,
+      "top5": 0.9347517730496454,
+      "macro_f1": 0.6748084378364071,
+      "wrong_caught_by_threshold": 0.7672209026128266,
+      "correct_but_flagged": 0.21941354903943378,
+      "robustness": {
+        "angle": {
+          "n": 976,
+          "top1": 0.6905737704918032
+        },
+        "blur": {
+          "n": 426,
+          "top1": 0.6643192488262911
+        },
+        "clean": {
+          "n": 118,
+          "top1": 0.7627118644067796
+        },
+        "faded": {
+          "n": 501,
+          "top1": 0.7065868263473054
+        },
+        "far": {
+          "n": 270,
+          "top1": 0.5333333333333333
+        },
+        "night": {
+          "n": 219,
+          "top1": 0.6940639269406392
+        },
+        "occluded": {
+          "n": 208,
+          "top1": 0.6586538461538461
+        },
+        "rain": {
+          "n": 155,
+          "top1": 0.6774193548387096
+        }
+      },
+      "top_confusions": [
+        {
+          "true": "no_parking_odd_days",
+          "predicted": "no_parking",
+          "count": 29
+        },
+        {
+          "true": "no_parking_even_days",
+          "predicted": "no_parking",
+          "count": 21
+        },
+        {
+          "true": "stop",
+          "predicted": "no_entry",
+          "count": 20
+        },
+        {
+          "true": "no_left_turn",
+          "predicted": "no_right_turn",
+          "count": 19
+        },
+        {
+          "true": "turn_right",
+          "predicted": "go_straight_or_right",
+          "count": 17
+        },
+        {
+          "true": "workers_ahead",
+          "predicted": "pedestrian_crossing_warning",
+          "count": 13
+        },
+        {
+          "true": "one_way",
+          "predicted": "turn_left",
+          "count": 13
+        },
+        {
+          "true": "workers_ahead",
+          "predicted": "school_ahead",
+          "count": 12
+        },
+        {
+          "true": "keep_right",
+          "predicted": "turn_right",
+          "count": 12
+        },
+        {
+          "true": "curve_right",
+          "predicted": "curve_left",
+          "count": 12
+        }
+      ]
+    },
+    "finetune": {
+      "n": 1410,
+      "top1": 0.823404255319149,
+      "top5": 0.9744680851063829,
+      "macro_f1": 0.8011809805330005,
+      "wrong_caught_by_threshold": 0.5180722891566265,
+      "correct_but_flagged": 0.082687338501292,
+      "robustness": {
+        "angle": {
+          "n": 976,
+          "top1": 0.8288934426229508
+        },
+        "blur": {
+          "n": 426,
+          "top1": 0.8309859154929577
+        },
+        "clean": {
+          "n": 118,
+          "top1": 0.7966101694915254
+        },
+        "faded": {
+          "n": 501,
+          "top1": 0.8143712574850299
+        },
+        "far": {
+          "n": 270,
+          "top1": 0.7407407407407407
+        },
+        "night": {
+          "n": 219,
+          "top1": 0.8036529680365296
+        },
+        "occluded": {
+          "n": 208,
+          "top1": 0.8173076923076923
+        },
+        "rain": {
+          "n": 155,
+          "top1": 0.8
+        }
+      },
+      "top_confusions": [
+        {
+          "true": "pedestrian_crossing_warning",
+          "predicted": "school_ahead",
+          "count": 28
+        },
+        {
+          "true": "no_parking_odd_days",
+          "predicted": "no_parking",
+          "count": 28
+        },
+        {
+          "true": "turn_right",
+          "predicted": "curve_right",
+          "count": 26
+        },
+        {
+          "true": "one_way",
+          "predicted": "turn_right",
+          "count": 26
+        },
+        {
+          "true": "turn_left",
+          "predicted": "curve_left",
+          "count": 24
+        },
+        {
+          "true": "workers_ahead",
+          "predicted": "school_ahead",
+          "count": 21
+        },
+        {
+          "true": "no_parking_even_days",
+          "predicted": "no_parking",
+          "count": 10
+        },
+        {
+          "true": "no_overtaking",
+          "predicted": "no_trucks",
+          "count": 9
+        },
+        {
+          "true": "workers_ahead",
+          "predicted": "pedestrian_crossing_warning",
+          "count": 7
+        },
+        {
+          "true": "keep_right",
+          "predicted": "turn_right",
+          "count": 7
+        }
+      ]
+    }
+  }
+}

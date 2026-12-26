@@ -1,0 +1,173 @@
+{
+  "split": "test_mly",
+  "results": {
+    "zeroshot": {
+      "n": 107,
+      "top1": 0.32710280373831774,
+      "top5": 0.5233644859813084,
+      "macro_f1": 0.10567554989802763,
+      "wrong_caught_by_threshold": 0.8055555555555556,
+      "correct_but_flagged": 0.4,
+      "robustness": {
+        "clean": {
+          "n": 107,
+          "top1": 0.32710280373831774
+        }
+      },
+      "top_confusions": [
+        {
+          "true": "keep_right",
+          "predicted": "keep_left",
+          "count": 8
+        },
+        {
+          "true": "not_a_sign",
+          "predicted": "no_overtaking",
+          "count": 6
+        },
+        {
+          "true": "side_road_right",
+          "predicted": "t_junction",
+          "count": 4
+        },
+        {
+          "true": "side_road_right",
+          "predicted": "crossroad",
+          "count": 4
+        },
+        {
+          "true": "not_a_sign",
+          "predicted": "no_honking",
+          "count": 4
+        },
+        {
+          "true": "not_a_sign",
+          "predicted": "traffic_lights_ahead",
+          "count": 3
+        },
+        {
+          "true": "not_a_sign",
+          "predicted": "parking_lot",
+          "count": 3
+        },
+        {
+          "true": "not_a_sign",
+          "predicted": "other_danger",
+          "count": 3
+        },
+        {
+          "true": "not_a_sign",
+          "predicted": "keep_left",
+          "count": 3
+        },
+        {
+          "true": "not_a_sign",
+          "predicted": "stop",
+          "count": 2
+        }
+      ]
+    },
+    "probe": {
+      "n": 107,
+      "top1": 0.7476635514018691,
+      "top5": 0.9906542056074766,
+      "macro_f1": 0.15755624211304992,
+      "wrong_caught_by_threshold": 0.18518518518518517,
+      "correct_but_flagged": 0.0125,
+      "robustness": {
+        "clean": {
+          "n": 107,
+          "top1": 0.7476635514018691
+        }
+      },
+      "top_confusions": [
+        {
+          "true": "keep_right",
+          "predicted": "not_a_sign",
+          "count": 7
+        },
+        {
+          "true": "side_road_right",
+          "predicted": "not_a_sign",
+          "count": 6
+        },
+        {
+          "true": "stop",
+          "predicted": "not_a_sign",
+          "count": 2
+        },
+        {
+          "true": "not_a_sign",
+          "predicted": "keep_right",
+          "count": 2
+        },
+        {
+          "true": "traffic_lights_ahead",
+          "predicted": "not_a_sign",
+          "count": 1
+        },
+        {
+          "true": "t_junction",
+          "predicted": "not_a_sign",
+          "count": 1
+        },
+        {
+          "true": "pedestrian_crossing_warning",
+          "predicted": "not_a_sign",
+          "count": 1
+        },
+        {
+          "true": "not_a_sign",
+          "predicted": "stop",
+          "count": 1
+        },
+        {
+          "true": "not_a_sign",
+          "predicted": "no_u_turn",
+          "count": 1
+        },
+        {
+          "true": "no_parking",
+          "predicted": "not_a_sign",
+          "count": 1
+        }
+      ]
+    },
+    "finetune": {
+      "n": 107,
+      "top1": 0.9626168224299065,
+      "top5": 1.0,
+      "macro_f1": 0.2604543982095002,
+      "wrong_caught_by_threshold": 0.0,
+      "correct_but_flagged": 0.02912621359223301,
+      "robustness": {
+        "clean": {
+          "n": 107,
+          "top1": 0.9626168224299065
+        }
+      },
+      "top_confusions": [
+        {
+          "true": "not_a_sign",
+          "predicted": "stop",
+          "count": 1
+        },
+        {
+          "true": "not_a_sign",
+          "predicted": "pedestrian_crossing_warning",
+          "count": 1
+        },
+        {
+          "true": "not_a_sign",
+          "predicted": "no_u_turn",
+          "count": 1
+        },
+        {
+          "true": "not_a_sign",
+          "predicted": "no_honking",
+          "count": 1
+        }
+      ]
+    }
+  }
+}
